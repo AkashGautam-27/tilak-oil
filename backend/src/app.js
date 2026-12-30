@@ -10,17 +10,29 @@ import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
 const app = express();
 
 app.use(helmet());
+const normalizeOrigin = (url) => String(url || "").trim().replace(/\/+$/, "");
+
+const configuredOrigins = String(env.frontendUrl || "")
+  .split(",")
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
 const allowedOrigins = new Set(
-  [env.frontendUrl, "http://localhost:3000", "http://127.0.0.1:3000"].filter(Boolean)
+  [...configuredOrigins, "http://localhost:3000", "http://127.0.0.1:3000"].filter(Boolean)
 );
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.has(origin)) {
+      if (!origin) return callback(null, true);
+      const cleanOrigin = normalizeOrigin(origin);
+      if (allowedOrigins.has(cleanOrigin)) {
         return callback(null, true);
       }
-      if (env.nodeEnv !== "production" && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) {
+      if (env.nodeEnv !== "production" && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(cleanOrigin)) {
+        return callback(null, true);
+      }
+      if (/^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(cleanOrigin)) {
         return callback(null, true);
       }
       return callback(new Error(`CORS blocked for origin: ${origin}`));
