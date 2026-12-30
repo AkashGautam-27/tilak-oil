@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { NotificationBell } from "@/components/shared/NotificationBell";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 
 const NAV_ITEMS = [
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   { href: "/owner/sales", label: "Sales & Invoices" },
   { href: "/owner/returns", label: "Returns" },
   { href: "/owner/reports", label: "Reports" },
+  { href: "/owner/settings", label: "Settings" },
 ];
 
 export function OwnerLayout({
@@ -116,6 +118,7 @@ export function OwnerLayout({
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <ThemeToggle />
               <div className="rounded-lg bg-primary">
                 <NotificationBell />
               </div>

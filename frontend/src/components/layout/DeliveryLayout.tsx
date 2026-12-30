@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { NotificationBell } from "@/components/shared/NotificationBell";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 
 const LINKS = [
@@ -24,6 +25,7 @@ export function DeliveryLayout({ title, children }: { title: string; children: R
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between bg-primary px-4 text-white">
           <span className="font-display text-lg font-bold">{title}</span>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <NotificationBell />
             <button
               onClick={async () => { await logout(); router.replace("/login"); }}

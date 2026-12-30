@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getRoleRedirectPath, useAuth } from "@/context/AuthContext";
 import { NotificationBell } from "@/components/shared/NotificationBell";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 export function StoreHeader() {
   const router = useRouter();
@@ -44,6 +45,7 @@ export function StoreHeader() {
           <Link href="/products" className="text-white/90 hover:text-white">Products</Link>
           <Link href="/wishlist" className="text-white/90 hover:text-white">Wishlist</Link>
           <Link href="/cart" className="text-white/90 hover:text-white">Cart</Link>
+          <ThemeToggle />
           {!loading && user ? (
             <>
               <NotificationBell />
