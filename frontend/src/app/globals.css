@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --font-red-hat-display: "Red Hat Display", sans-serif;
+  --font-lato: "Lato", sans-serif;
+  --font-red-hat-mono: "Red Hat Mono", monospace;
+}
+
 /* Global Dark Mode overrides preserving Tilak Oil brand colors */
 html.dark,
 html.dark body {
