@@ -56,6 +56,11 @@ const userSchema = new mongoose.Schema(
       default: USER_ROLES.CUSTOMER,
       required: true,
     },
+    address: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     isActive: {
       type: Boolean,
       default: true,

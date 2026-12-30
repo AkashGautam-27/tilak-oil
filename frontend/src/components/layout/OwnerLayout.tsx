@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { NotificationBell } from "@/components/shared/NotificationBell";
 import { useAuth } from "@/context/AuthContext";
 
 const NAV_ITEMS = [
@@ -15,6 +16,12 @@ const NAV_ITEMS = [
   { href: "/owner/suppliers", label: "Suppliers" },
   { href: "/owner/inventory", label: "Inventory" },
   { href: "/owner/purchases", label: "Purchases" },
+  { href: "/owner/orders", label: "Orders" },
+  { href: "/owner/delivery-boys", label: "Delivery Boys" },
+  { href: "/owner/pos", label: "POS Billing" },
+  { href: "/owner/sales", label: "Sales & Invoices" },
+  { href: "/owner/returns", label: "Returns" },
+  { href: "/owner/reports", label: "Reports" },
 ];
 
 export function OwnerLayout({
@@ -108,9 +115,14 @@ export function OwnerLayout({
                 {subtitle && <p className="text-xs text-[#4B5563]">{subtitle}</p>}
               </div>
             </div>
-            <span className="rounded-full bg-primary-container px-3 py-1 font-mono text-xs font-medium text-primary">
-              OWNER
-            </span>
+            <div className="flex items-center gap-2">
+              <div className="rounded-lg bg-primary">
+                <NotificationBell />
+              </div>
+              <span className="rounded-full bg-primary-container px-3 py-1 font-mono text-xs font-medium text-primary">
+                OWNER
+              </span>
+            </div>
           </header>
 
           <main className="flex-1 p-4 lg:p-8">{children}</main>

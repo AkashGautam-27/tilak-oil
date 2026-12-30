@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getRoleRedirectPath, useAuth } from "@/context/AuthContext";
+import { NotificationBell } from "@/components/shared/NotificationBell";
 
 export function StoreHeader() {
   const router = useRouter();
@@ -45,8 +46,12 @@ export function StoreHeader() {
           <Link href="/cart" className="text-white/90 hover:text-white">Cart</Link>
           {!loading && user ? (
             <>
+              <NotificationBell />
               {user.role === "customer" ? (
-                <Link href="/profile" className="text-white/90 hover:text-white">Profile</Link>
+                <>
+                  <Link href="/my-returns" className="text-white/90 hover:text-white">Returns</Link>
+                  <Link href="/profile" className="text-white/90 hover:text-white">Profile</Link>
+                </>
               ) : (
                 <Link href={getRoleRedirectPath(user.role)} className="rounded bg-secondary px-2.5 py-1 text-xs font-bold text-white">
                   Dashboard

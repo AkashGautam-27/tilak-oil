@@ -7,6 +7,12 @@ import { Supplier } from "../models/supplier.model.js";
 import { Inventory } from "../models/inventory.model.js";
 import { InventoryMovement } from "../models/inventoryMovement.model.js";
 import { Purchase } from "../models/purchase.model.js";
+import { Order } from "../models/order.model.js";
+
+function startOfToday() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
 
 export async function getOverview() {
   const [
@@ -81,14 +87,26 @@ export async function getOverview() {
     estimatedSellingValue: 0,
   };
 
-  const hasSalesModule = Boolean(mongoose.models.Sale || mongoose.models.Order);
+  const today = startOfToday();
+  const [totalOrders, todayOrders, revenueAgg, todayRevenueAgg] = await Promise.all([
+    Order.countDocuments({ status: { $ne: "Cancelled" } }),
+    Order.countDocuments({ status: { $ne: "Cancelled" }, createdAt: { $gte: today } }),
+    Order.aggregate([
+      { $match: { paymentStatus: "Paid", status: { $ne: "Cancelled" } } },
+      { $group: { _id: null, total: { $sum: "$grandTotal" } } },
+    ]),
+    Order.aggregate([
+      { $match: { paymentStatus: "Paid", status: { $ne: "Cancelled" }, createdAt: { $gte: today } } },
+      { $group: { _id: null, total: { $sum: "$grandTotal" } } },
+    ]),
+  ]);
 
   return {
-    salesModuleAvailable: hasSalesModule,
-    totalRevenue: hasSalesModule ? 0 : null,
-    todayRevenue: hasSalesModule ? 0 : null,
-    totalOrders: hasSalesModule ? 0 : null,
-    todayOrders: hasSalesModule ? 0 : null,
+    salesModuleAvailable: true,
+    totalRevenue: Math.round((revenueAgg[0]?.total || 0) * 100) / 100,
+    todayRevenue: Math.round((todayRevenueAgg[0]?.total || 0) * 100) / 100,
+    totalOrders,
+    todayOrders,
     totalCustomers,
     totalCompanies,
     totalCategories,

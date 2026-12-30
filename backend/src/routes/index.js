@@ -13,6 +13,14 @@ import catalogRoutes from "./catalog.routes.js";
 import cartRoutes from "./cart.routes.js";
 import wishlistRoutes from "./wishlist.routes.js";
 import addressRoutes from "./address.routes.js";
+import orderRoutes from "./order.routes.js";
+import paymentRoutes from "./payment.routes.js";
+import deliveryBoyRoutes from "./deliveryBoy.routes.js";
+import deliveryRoutes from "./delivery.routes.js";
+import salesRoutes from "./sales.routes.js";
+import reportsRoutes from "./reports.routes.js";
+import notificationRoutes from "./notification.routes.js";
+import returnRoutes from "./return.routes.js";
 
 const router = Router();
 
@@ -30,5 +38,13 @@ router.use("/catalog", catalogRoutes);
 router.use("/cart", cartRoutes);
 router.use("/wishlist", wishlistRoutes);
 router.use("/addresses", addressRoutes);
+router.use("/orders", orderRoutes);
+router.use("/payments", paymentRoutes);
+router.use("/delivery-boys", deliveryBoyRoutes);
+router.use("/delivery", deliveryRoutes);
+router.use("/sales", salesRoutes);
+router.use("/reports", reportsRoutes);
+router.use("/notifications", notificationRoutes);
+router.use("/returns", returnRoutes);
 
 export default router;
