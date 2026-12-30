@@ -10,10 +10,24 @@ import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
 const app = express();
 
 app.use(helmet());
+const allowedOrigins = new Set(
+  [env.frontendUrl, "http://localhost:3000", "http://127.0.0.1:3000"].filter(Boolean)
+);
+
 app.use(
   cors({
-    origin: env.frontendUrl,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.has(origin)) {
+        return callback(null, true);
+      }
+      if (env.nodeEnv !== "production" && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 app.use(

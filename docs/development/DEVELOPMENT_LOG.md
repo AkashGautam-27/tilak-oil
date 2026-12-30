@@ -1,24 +1,15 @@
 # Development Log — Tilak Oil
 
-## Phase 1: Project Setup & Architecture
-- Created monorepo structure (`backend/` and `frontend/`).
-- Configured Express.js, Mongoose, Helmet, CORS, cookie-parser, rate limiting, centralized error handling, and `GET /api/v1/health`.
-- Configured Next.js 14 App Router, TypeScript, Tailwind CSS, and `src/lib/api.ts`.
-- Verified MongoDB Atlas connectivity via `backend/.env` and configured `frontend/.env.local`.
+## Phases 1–6
+- Phase 1: Monorepo setup, Express/Mongoose, Next.js 14 + Tailwind CSS, MongoDB Atlas health check.
+- Phase 2: Email/password auth, JWT HTTP-only cookies, RBAC, Owner seed, Google OAuth 2.0.
+- Phase 3: Company & Category CRUD, Stitch Design System tokens, `OwnerLayout`.
+- Phase 4: Product & Variant CRUD + live Cloudinary multi-image integration.
+- Phase 5: Supplier CRUD, variant-wise Inventory tracking with `InventoryMovement`, transactional Purchases.
+- Phase 6: Owner Dashboard with MongoDB aggregation pipelines (`/owner/dashboard`).
 
-## Phase 2: Authentication & Role-Based Access Control (RBAC)
-- Added `bcryptjs` and `jsonwebtoken` to `backend/package.json`.
-- Created `User` Mongoose model (`name`, `email`, `phone`, `password`, `role`: `owner` | `customer` | `delivery_boy`, `isActive`, timestamps).
-- Implemented JWT HTTP-only cookie helpers (`backend/src/utils/jwt.js`).
-- Implemented `auth.service.js` and `auth.controller.js` for `/register`, `/login`, `/logout`, `/me`.
-- Created `auth.middleware.js` (`authenticate` and `authorize(...roles)`).
-- Created secure backend-only CLI owner seeding script (`backend/src/scripts/seedOwner.js`).
-- Implemented frontend `AuthContext`, `ProtectedRoute`, `/login`, `/register`, minimal protected `/owner` and `/delivery` route shells, and auth-aware `/`.
-
-## Phase 2 Enhancement: Google OAuth 2.0
-- Added `google-auth-library` to `backend/package.json`.
-- Added `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to `backend/src/config/env.js` and `backend/.env.example`.
-- Added `NEXT_PUBLIC_GOOGLE_CLIENT_ID` placeholder to `frontend/.env.example`.
-- Extended `User` model with `authProvider` (`local` | `google`) and sparse unique `googleId`.
-- Added `POST /api/v1/auth/google` verifying Google ID tokens on the backend, requiring `email_verified === true`, preserving existing account roles, rejecting deactivated users, and creating new accounts strictly as `customer`.
-- Added `loginWithGoogle` to `AuthContext` and reusable `GoogleSignInButton` integrated into `/login` and `/register`.
+## Phase 7: Customer Application
+- Created Mongoose models: `Cart`, `Wishlist`, `Address`.
+- Created public read-only catalog API (`/api/v1/catalog/home`, `/products`, `/products/:slug`) returning only active products/variants with real inventory stock.
+- Created customer-only protected APIs (`/api/v1/cart`, `/api/v1/wishlist`, `/api/v1/addresses`) with server-side price recalculation, stock validation, duplicate wishlist prevention, and strict `req.user.id` data isolation.
+- Built `StoreHeader.tsx` and customer storefront pages: `/`, `/products`, `/products/[slug]`, `/cart`, `/wishlist`, `/checkout` (prepared for Phase 8 payments), `/my-orders`, and `/profile`.

@@ -1,35 +1,61 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
-import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import { useAuth } from "@/context/AuthContext";
+import Link from "next/link";
+import { OwnerLayout } from "@/components/layout/OwnerLayout";
 
 export default function OwnerHomePage() {
-  const { user, logout } = useAuth();
-  const router = useRouter();
-
-  async function handleLogout() {
-    await logout();
-    router.replace("/login");
-  }
-
   return (
-    <ProtectedRoute allowedRoles={["owner"]}>
-      <main className="flex min-h-screen items-center justify-center p-6">
-        <div className="max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <h1 className="text-2xl font-bold text-slate-900">Owner Area</h1>
-          <p className="mt-2 text-sm text-slate-600">
-            Signed in as {user?.name} ({user?.role}). Dashboard modules will be implemented in later phases.
+    <OwnerLayout
+      title="Owner Admin"
+      subtitle="Phase 4 — Companies, Categories & Product Management"
+    >
+      <div className="grid gap-6 md:grid-cols-3">
+        <Link
+          href="/owner/companies"
+          className="rounded-xl border border-outline-variant bg-white p-6 shadow-sm transition-colors hover:border-secondary"
+        >
+          <h2 className="font-display text-lg font-semibold text-primary">
+            Companies &amp; Brands
+          </h2>
+          <p className="mt-2 text-sm text-[#4B5563]">
+            Add, edit, search, activate/deactivate, or remove automobile oil companies and brands.
           </p>
-          <button
-            onClick={handleLogout}
-            className="mt-6 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-          >
-            Logout
-          </button>
-        </div>
-      </main>
-    </ProtectedRoute>
+          <span className="mt-4 inline-block text-sm font-bold text-secondary">
+            Manage Companies →
+          </span>
+        </Link>
+
+        <Link
+          href="/owner/categories"
+          className="rounded-xl border border-outline-variant bg-white p-6 shadow-sm transition-colors hover:border-secondary"
+        >
+          <h2 className="font-display text-lg font-semibold text-primary">
+            Product Categories
+          </h2>
+          <p className="mt-2 text-sm text-[#4B5563]">
+            Organize lubricant categories such as Engine Oil, Gear Oil, Brake Oil, Coolant, and Grease.
+          </p>
+          <span className="mt-4 inline-block text-sm font-bold text-secondary">
+            Manage Categories →
+          </span>
+        </Link>
+
+        <Link
+          href="/owner/products"
+          className="rounded-xl border border-outline-variant bg-white p-6 shadow-sm transition-colors hover:border-secondary"
+        >
+          <h2 className="font-display text-lg font-semibold text-primary">
+            Products &amp; Variants
+          </h2>
+          <p className="mt-2 text-sm text-[#4B5563]">
+            Create products, manage packaging size variants, pricing, discounts, and images.
+          </p>
+          <span className="mt-4 inline-block text-sm font-bold text-secondary">
+            Manage Products →
+          </span>
+        </Link>
+      </div>
+    </OwnerLayout>
   );
 }
