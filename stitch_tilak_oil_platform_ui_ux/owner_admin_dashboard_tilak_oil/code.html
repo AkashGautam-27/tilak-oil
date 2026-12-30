@@ -1,0 +1,362 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Admin Dashboard — Tilak Oil</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F294A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EBF1FF',
+        'on-primary-container': '#0F294A',
+        'secondary': '#1D6FE8',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D8E2FF',
+        'on-secondary-container': '#002E6C',
+        'accent': '#C2410C',
+        'on-accent': '#FFFFFF',
+        'accent-container': '#FFEDE7',
+        'on-accent-container': '#5A1C00',
+        'background': '#F4F6F9',
+        'on-background': '#111827',
+        'surface': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#EFF4FF',
+        'surface-container-high': '#E2E8F0',
+        'surface-container-highest': '#CBD5E1',
+        'on-surface': '#111827',
+        'on-surface-variant': '#4B5563',
+        'outline': '#64748B',
+        'outline-variant': '#E2E8F0',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BF0715',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Owner Admin Sidebar -->
+    <aside class="w-64 shrink-0 bg-primary text-on-primary min-h-[1024px] flex flex-col justify-between border-r border-outline-variant/20" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="px-gutter-lg py-5 border-b border-secondary/20 flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded bg-secondary text-on-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">oil_barrel</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-on-primary leading-none" data-design-text-token="title-md">TILAK OIL</span>
+            <span class="font-mono text-label-sm text-secondary-container" data-design-text-token="label-sm">OWNER ADMIN</span>
+          </div>
+        </div>
+
+        <nav aria-label="Admin Navigation" class="p-3 flex flex-col gap-1">
+          <a href="OwnerDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded bg-secondary text-on-secondary font-label text-label-md">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Dashboard Overview</span>
+          </a>
+          <a href="#orders" class="flex items-center justify-between px-3 py-2.5 rounded text-secondary-container hover:bg-surface/10 hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_bag</span>
+              <span data-design-text-token="label-md">Orders &amp; Dispatch</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-full bg-accent text-on-accent font-label text-label-sm tabular-nums">12</span>
+          </a>
+          <a href="#inventory" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-container hover:bg-surface/10 hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="label-md">Inventory &amp; Stock</span>
+          </a>
+          <a href="#products" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-container hover:bg-surface/10 hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">category</span>
+            <span data-design-text-token="label-md">Products &amp; Variants</span>
+          </a>
+          <a href="#brands" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-container hover:bg-surface/10 hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-md">Brands &amp; Categories</span>
+          </a>
+          <a href="#purchases" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-container hover:bg-surface/10 hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">local_shipping</span>
+            <span data-design-text-token="label-md">Suppliers &amp; Purchases</span>
+          </a>
+          <a href="#riders" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-container hover:bg-surface/10 hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">two_wheeler</span>
+            <span data-design-text-token="label-md">Delivery Boys</span>
+          </a>
+          <a href="#billing" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-container hover:bg-surface/10 hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-md">Sales &amp; GST Invoices</span>
+          </a>
+          <a href="#reports" class="flex items-center gap-3 px-3 py-2.5 rounded text-secondary-container hover:bg-surface/10 hover:text-on-primary font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-md">Reports &amp; Returns</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-secondary/20 flex items-center justify-between gap-2">
+        <div class="flex flex-col">
+          <span class="font-label text-label-md text-on-primary" data-design-text-token="label-md">R. Tilak (Owner)</span>
+          <span class="font-body text-body-sm text-secondary-container" data-design-text-token="body-sm">Pune Main Depot</span>
+        </div>
+        <a href="../auth-login/AuthLogin.html" aria-label="Sign out" class="p-2 rounded hover:bg-surface/10 text-secondary-container hover:text-on-primary">
+          <span class="material-symbols-outlined text-[20px]">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Operations Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Admin Header -->
+      <header class="bg-surface border-b border-outline-variant px-gutter-lg py-3.5 flex items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">Shop &amp; Distribution Overview</h1>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Live inventory, GST billing, and COD route settlement</p>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-outline-variant bg-surface text-primary font-label text-label-md hover:bg-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_box</span>
+            <span data-design-text-token="label-md">Stock Adjustment</span>
+          </button>
+          <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-secondary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-md">New GST Invoice</span>
+          </button>
+          <button type="button" aria-label="Notifications" class="relative w-10 h-10 rounded border border-outline-variant bg-surface flex items-center justify-center text-on-surface hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="w-2 h-2 rounded-full bg-accent absolute top-2 right-2"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="p-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- 4 Operational KPI Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface border border-outline-variant p-gutter-md shadow-sm flex flex-col justify-between gap-2">
+            <header class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Today&#39;s Sales (Incl. GST)</span>
+              <span class="font-label text-label-sm bg-success-container text-on-success-container px-2 py-0.5 rounded-full">+14.2%</span>
+            </header>
+            <p class="font-headline text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">₹84,650</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">42 orders · 18 B2B garages</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface border border-outline-variant p-gutter-md shadow-sm flex flex-col justify-between gap-2">
+            <header class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Orders Pending Dispatch</span>
+              <span class="font-label text-label-sm bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full">12 Active</span>
+            </header>
+            <p class="font-headline text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">12</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">4 riders currently on route</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface border border-outline-variant p-gutter-md shadow-sm flex flex-col justify-between gap-2">
+            <header class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">COD Pending Settlement</span>
+              <span class="font-label text-label-sm bg-warning-container text-on-warning-container px-2 py-0.5 rounded-full">4 Riders</span>
+            </header>
+            <p class="font-headline text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">₹28,400</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">₹19,200 collected · ₹9,200 in transit</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-surface border border-outline-variant p-gutter-md shadow-sm flex flex-col justify-between gap-2">
+            <header class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Low Stock Alerts</span>
+              <span class="font-label text-label-sm bg-error-container text-on-error-container px-2 py-0.5 rounded-full">Reorder</span>
+            </header>
+            <p class="font-headline text-headline-lg text-accent tabular-nums" data-design-text-token="headline-lg">7 SKUs</p>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">2 barrels &amp; 5 retail packs below min</p>
+          </article>
+        </section>
+
+        <!-- Main Operational Split: Orders Table + Low Stock Panel -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Recent Orders & Dispatch Table -->
+          <section class="xl:col-span-8 bg-surface rounded-md border border-outline-variant shadow-sm overflow-hidden">
+            <div class="px-gutter-md py-3.5 border-b border-outline-variant flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Recent Orders &amp; Rider Assignment</h2>
+              <div class="flex items-center gap-2">
+                <input type="search" placeholder="Filter order ID or garage..." class="rounded border border-outline-variant bg-surface-container-low px-3 py-1.5 font-body text-body-sm focus:border-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <a href="#all-orders" class="font-label text-label-md text-secondary hover:underline">View All</a>
+              </div>
+            </div>
+
+            <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Order ID</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Customer / Garage</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Items</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant text-right">Amount</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Rider</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-md text-on-surface-variant">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant font-body text-body-md">
+                  <tr class="hover:bg-surface-container-low">
+                    <td class="px-4 py-3 font-mono text-mono-md text-secondary">#TO-8492</td>
+                    <td class="px-4 py-3 text-on-surface font-bold">Apex Motors Garage</td>
+                    <td class="px-4 py-3 text-on-surface-variant">4× Castrol 5W-30 (4L)</td>
+                    <td class="px-4 py-3 text-right font-bold text-primary tabular-nums">₹13,960</td>
+                    <td class="px-4 py-3 text-on-surface">Suresh Patil</td>
+                    <td class="px-4 py-3">
+                      <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Out for Delivery</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-low">
+                    <td class="px-4 py-3 font-mono text-mono-md text-secondary">#TO-8491</td>
+                    <td class="px-4 py-3 text-on-surface font-bold">Highway Fleet Works</td>
+                    <td class="px-4 py-3 text-on-surface-variant">1× Servo 15W-40 (210L)</td>
+                    <td class="px-4 py-3 text-right font-bold text-primary tabular-nums">₹48,200</td>
+                    <td class="px-4 py-3 text-on-surface">Ramesh Kale</td>
+                    <td class="px-4 py-3">
+                      <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">COD Pending</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-low">
+                    <td class="px-4 py-3 font-mono text-mono-md text-secondary">#TO-8490</td>
+                    <td class="px-4 py-3 text-on-surface font-bold">Anirudh Kulkarni</td>
+                    <td class="px-4 py-3 text-on-surface-variant">1× Mobil 1 0W-40 (4L)</td>
+                    <td class="px-4 py-3 text-right font-bold text-primary tabular-nums">₹4,120</td>
+                    <td class="px-4 py-3 text-on-surface">Suresh Patil</td>
+                    <td class="px-4 py-3">
+                      <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">OTP Verified</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-container-low">
+                    <td class="px-4 py-3 font-mono text-mono-md text-secondary">#TO-8489</td>
+                    <td class="px-4 py-3 text-on-surface font-bold">Metro Bike Hub</td>
+                    <td class="px-4 py-3 text-on-surface-variant">12× Motul 7100 (1L)</td>
+                    <td class="px-4 py-3 text-right font-bold text-primary tabular-nums">₹11,760</td>
+                    <td class="px-4 py-3">
+                      <button type="button" class="font-label text-label-sm text-accent hover:underline">Assign Rider</button>
+                    </td>
+                    <td class="px-4 py-3">
+                      <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-primary font-label text-label-sm">Packed</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Low Stock & Purchase Reorder Panel -->
+          <section class="xl:col-span-4 bg-surface rounded-md border border-outline-variant shadow-sm p-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between border-b border-outline-variant pb-3">
+              <h2 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Low Stock &amp; Reorder</h2>
+              <span class="font-label text-label-sm bg-error-container text-on-error-container px-2 py-0.5 rounded-full">Action Needed</span>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <div class="p-3 rounded border border-outline-variant bg-surface-container-low flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-title text-title-md text-on-surface">Motul 7100 10W-40 (1L)</p>
+                  <p class="font-mono text-body-sm text-error">Remaining: 6 bottles (Min: 24)</p>
+                </div>
+                <button type="button" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-secondary">Reorder</button>
+              </div>
+
+              <div class="p-3 rounded border border-outline-variant bg-surface-container-low flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-title text-title-md text-on-surface">Shell Helix Ultra 5W-40 (4L)</p>
+                  <p class="font-mono text-body-sm text-warning">Remaining: 9 cans (Min: 15)</p>
+                </div>
+                <button type="button" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-secondary">Reorder</button>
+              </div>
+
+              <div class="p-3 rounded border border-outline-variant bg-surface-container-low flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-title text-title-md text-on-surface">Gulf Coolant Concentrate (20L)</p>
+                  <p class="font-mono text-body-sm text-warning">Remaining: 3 buckets (Min: 8)</p>
+                </div>
+                <button type="button" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-secondary">Reorder</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>
