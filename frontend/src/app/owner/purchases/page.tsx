@@ -56,7 +56,7 @@ export default function PurchasesPage() {
     ]).then(([sRes, pRes]) => {
       setSuppliers(sRes.data);
       setProducts(pRes.data);
-    }).catch(() => {});
+    }).catch(() => { });
   }, []);
 
   async function handleCreate(e: React.FormEvent) {

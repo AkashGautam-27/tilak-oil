@@ -10,6 +10,7 @@ import {
   getPurchasesReport,
   salesToCsv,
 } from "../services/reports.service.js";
+import { generateSalesReportPdf } from "../services/pdf.service.js";
 
 const router = Router();
 router.use(authenticate, authorize("owner"));
@@ -40,6 +41,18 @@ router.get("/export", asyncHandler(async (_req, res) => {
   res.setHeader("Content-Type", "text/csv");
   res.setHeader("Content-Disposition", 'attachment; filename="tilak-oil-sales.csv"');
   return res.status(200).send(csv);
+}));
+
+router.get("/export-pdf", asyncHandler(async (req, res) => {
+  const [salesReport, purchasesReport, sales] = await Promise.all([
+    getSalesReport(req.query),
+    getPurchasesReport(req.query),
+    Sale.find().sort({ createdAt: -1 }).limit(100),
+  ]);
+  const pdfBuffer = await generateSalesReportPdf({ salesReport, purchasesReport, sales });
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader("Content-Disposition", 'attachment; filename="tilak-oil-sales-report.pdf"');
+  return res.status(200).send(pdfBuffer);
 }));
 
 export default router;

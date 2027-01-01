@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { NotificationBell } from "@/components/shared/NotificationBell";
-import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useAuth } from "@/context/AuthContext";
 
 const NAV_ITEMS = [
@@ -18,12 +17,12 @@ const NAV_ITEMS = [
   { href: "/owner/inventory", label: "Inventory" },
   { href: "/owner/purchases", label: "Purchases" },
   { href: "/owner/orders", label: "Orders" },
+  { href: "/owner/customers", label: "Customers" },
   { href: "/owner/delivery-boys", label: "Delivery Boys" },
   { href: "/owner/pos", label: "POS Billing" },
   { href: "/owner/sales", label: "Sales & Invoices" },
   { href: "/owner/returns", label: "Returns" },
   { href: "/owner/reports", label: "Reports" },
-  { href: "/owner/settings", label: "Settings" },
 ];
 
 export function OwnerLayout({
@@ -58,7 +57,7 @@ export function OwnerLayout({
 
         {/* Sidebar (256px Deep Navy #0F294A) */}
         <aside
-          className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-primary text-white transition-transform duration-200 lg:static lg:translate-x-0 ${
+          className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-primary text-white transition-transform duration-200 print:hidden lg:static lg:translate-x-0 ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
@@ -102,7 +101,7 @@ export function OwnerLayout({
 
         {/* Main Content */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-outline-variant bg-white px-4 lg:px-8">
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-outline-variant bg-white px-4 print:hidden lg:px-8">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -118,7 +117,6 @@ export function OwnerLayout({
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <ThemeToggle />
               <div className="rounded-lg bg-primary">
                 <NotificationBell />
               </div>

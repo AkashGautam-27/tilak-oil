@@ -8,53 +8,15 @@
   --font-red-hat-mono: "Red Hat Mono", monospace;
 }
 
-/* Global Dark Mode overrides preserving Tilak Oil brand colors */
-html.dark,
-html.dark body {
-  background-color: #0b1220;
-  color: #f1f5f9;
-}
-
-html.dark .bg-canvas {
-  background-color: #0b1220 !important;
-}
-
-html.dark .bg-white {
-  background-color: #111c30 !important;
-  color: #e2e8f0;
-}
-
-html.dark .bg-\[\#F8FAFC\] {
-  background-color: #162238 !important;
-}
-
-html.dark .border-outline-variant,
-html.dark .divide-outline-variant > :not([hidden]) ~ :not([hidden]) {
-  border-color: #24324c !important;
-}
-
-html.dark .text-\[\#111827\] {
-  color: #f1f5f9 !important;
-}
-
-html.dark .text-\[\#4B5563\] {
-  color: #94a3b8 !important;
-}
-
-html.dark h1.text-primary,
-html.dark h2.text-primary,
-html.dark h3.text-primary,
-html.dark p.text-primary,
-html.dark span.text-primary,
-html.dark td.text-primary,
-html.dark strong.text-primary {
-  color: #e2e8f0 !important;
-}
-
-html.dark input,
-html.dark select,
-html.dark textarea {
-  background-color: #0f1a2d;
-  color: #f1f5f9;
-  border-color: #2c3e5e;
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .print-only-invoice {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
 }

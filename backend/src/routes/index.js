@@ -21,6 +21,7 @@ import salesRoutes from "./sales.routes.js";
 import reportsRoutes from "./reports.routes.js";
 import notificationRoutes from "./notification.routes.js";
 import returnRoutes from "./return.routes.js";
+import customerRoutes from "./customer.routes.js";
 
 const router = Router();
 
@@ -46,5 +47,6 @@ router.use("/sales", salesRoutes);
 router.use("/reports", reportsRoutes);
 router.use("/notifications", notificationRoutes);
 router.use("/returns", returnRoutes);
+router.use("/customers", customerRoutes);
 
 export default router;

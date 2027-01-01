@@ -25,7 +25,15 @@ export default function ReportsPage() {
 
   return (
     <OwnerLayout title="Reports & Analytics" subtitle="Real POS + Online revenue without double-counting">
-      <div className="mb-6 flex justify-end">
+      <div className="mb-6 flex justify-end gap-2">
+        <a
+          href={`${API_BASE_URL}/reports/export-pdf`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white"
+        >
+          Export PDF Report
+        </a>
         <a href={`${API_BASE_URL}/reports/export`} className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white">
           Export Sales CSV
         </a>

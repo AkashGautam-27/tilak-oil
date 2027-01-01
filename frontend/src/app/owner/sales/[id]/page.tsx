@@ -35,7 +35,7 @@ export default function InvoiceDetailPage() {
       {!data ? (
         <p className="text-sm text-[#4B5563]">Loading invoice...</p>
       ) : (
-        <div className="mx-auto max-w-3xl rounded-xl border border-outline-variant bg-white p-8 shadow-sm">
+        <div className="print-only-invoice mx-auto max-w-3xl rounded-xl border border-outline-variant bg-white p-8 shadow-sm">
           <div className="flex items-start justify-between border-b border-outline-variant pb-4">
             <div>
               <h2 className="font-display text-2xl font-bold text-primary">{data.shop.shopName}</h2>
