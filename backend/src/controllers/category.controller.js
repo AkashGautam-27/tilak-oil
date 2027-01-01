@@ -17,6 +17,17 @@ function validateCategoryBody(body, { isUpdate = false } = {}) {
       errors.push({ field: "name", message: "Category name must be at least 2 characters" });
     }
   }
+  if (!isUpdate) {
+    if (!body?.description || String(body.description).trim().length < 2) {
+      errors.push({ field: "description", message: "Category description is required" });
+    }
+    if (!body?.companyId) {
+      errors.push({ field: "companyId", message: "Company is required" });
+    }
+    if (!body?.imageUrl || !String(body.imageUrl).trim()) {
+      errors.push({ field: "imageUrl", message: "Category image is required" });
+    }
+  }
   if (errors.length > 0) {
     throw new ApiError(422, "Validation failed", "VALIDATION_ERROR", errors);
   }

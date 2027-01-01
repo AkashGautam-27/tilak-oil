@@ -4,13 +4,13 @@ import React, { useCallback, useEffect, useState } from "react";
 import { OwnerLayout } from "@/components/layout/OwnerLayout";
 import { apiFetch } from "@/lib/api";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+
 interface Company {
   _id: string;
   name: string;
   logoUrl: string;
-  description: string;
-  contactInfo: string;
-  website: string;
   isActive: boolean;
   createdAt: string;
 }
@@ -28,18 +28,14 @@ interface ListResponse {
   pagination: Pagination;
 }
 
-const EMPTY_FORM = {
-  name: "",
-  logoUrl: "",
-  description: "",
-  contactInfo: "",
-  website: "",
-  isActive: true,
-};
-
 export default function CompaniesPage() {
   const [companies, setCompanies] = useState<Company[]>([]);
-  const [pagination, setPagination] = useState<Pagination>({ page: 1, limit: 10, total: 0, totalPages: 1 });
+  const [pagination, setPagination] = useState<Pagination>({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+  });
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
@@ -48,7 +44,10 @@ export default function CompaniesPage() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Company | null>(null);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [name, setName] = useState("");
+  const [logoUrl, setLogoUrl] = useState("");
+  const [logoPublicId, setLogoPublicId] = useState("");
+  const [uploadingLogo, setUploadingLogo] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Company | null>(null);
 
@@ -57,25 +56,28 @@ export default function CompaniesPage() {
     setTimeout(() => setToast(null), 4000);
   };
 
-  const fetchCompanies = useCallback(async (page = 1) => {
-    setLoading(true);
-    setError("");
-    try {
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: "10",
-        status: statusFilter,
-      });
-      if (search.trim()) params.set("search", search.trim());
-      const res = await apiFetch<ListResponse>(`/companies?${params.toString()}`);
-      setCompanies(res.data);
-      setPagination(res.pagination);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load companies");
-    } finally {
-      setLoading(false);
-    }
-  }, [search, statusFilter]);
+  const fetchCompanies = useCallback(
+    async (page = 1) => {
+      setLoading(true);
+      setError("");
+      try {
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: "10",
+          status: statusFilter,
+        });
+        if (search.trim()) params.set("search", search.trim());
+        const res = await apiFetch<ListResponse>(`/companies?${params.toString()}`);
+        setCompanies(res.data);
+        setPagination(res.pagination);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load companies");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [search, statusFilter]
+  );
 
   useEffect(() => {
     fetchCompanies(1);
@@ -83,41 +85,94 @@ export default function CompaniesPage() {
 
   function openAdd() {
     setEditing(null);
-    setForm(EMPTY_FORM);
+    setName("");
+    setLogoUrl("");
+    setLogoPublicId("");
     setModalOpen(true);
   }
 
   function openEdit(company: Company) {
     setEditing(company);
-    setForm({
-      name: company.name,
-      logoUrl: company.logoUrl || "",
-      description: company.description || "",
-      contactInfo: company.contactInfo || "",
-      website: company.website || "",
-      isActive: company.isActive,
-    });
+    setName(company.name);
+    setLogoUrl(company.logoUrl || "");
+    setLogoPublicId("");
     setModalOpen(true);
+  }
+
+  async function handleLogoFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) {
+      showToast("error", "Only JPEG, PNG, and WEBP logo images are allowed.");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("error", "Logo image must be 5 MB or smaller.");
+      e.target.value = "";
+      return;
+    }
+
+    setUploadingLogo(true);
+    try {
+      const formData = new FormData();
+      formData.append("folder", "companies");
+      formData.append("image", file);
+
+      const res = await fetch(`${API_BASE_URL}/uploads/image`, {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json?.message || "Failed to upload logo image");
+      }
+
+      setLogoUrl(json.data.url);
+      setLogoPublicId(json.data.publicId || "");
+      showToast("success", "Logo uploaded successfully.");
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Logo upload failed");
+    } finally {
+      setUploadingLogo(false);
+      e.target.value = "";
+    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (form.name.trim().length < 2) {
+    if (name.trim().length < 2) {
       showToast("error", "Company name must be at least 2 characters.");
       return;
     }
+    if (!logoUrl.trim()) {
+      showToast("error", "Please upload a company logo image.");
+      return;
+    }
+
     setSaving(true);
     try {
+      const payload: { name: string; logoUrl?: string; logoPublicId?: string } = {
+        name: name.trim(),
+      };
+      if (!editing || logoPublicId) {
+        payload.logoUrl = logoUrl.trim();
+        payload.logoPublicId = logoPublicId;
+      }
+
       if (editing) {
         await apiFetch(`/companies/${editing._id}`, {
           method: "PUT",
-          body: JSON.stringify(form),
+          body: JSON.stringify(payload),
         });
         showToast("success", "Company updated successfully.");
       } else {
         await apiFetch("/companies", {
           method: "POST",
-          body: JSON.stringify(form),
+          body: JSON.stringify(payload),
         });
         showToast("success", "Company created successfully.");
       }
@@ -156,7 +211,7 @@ export default function CompaniesPage() {
   }
 
   return (
-    <OwnerLayout title="Companies & Brands" subtitle="Manage automobile lubricant manufacturers">
+    <OwnerLayout title="Companies & Brands" subtitle="Manage automobile oil companies and brand logos">
       {toast && (
         <div
           className={`mb-4 rounded-lg border px-4 py-3 text-sm ${
@@ -210,8 +265,8 @@ export default function CompaniesPage() {
             <table className="w-full text-left text-sm">
               <thead className="border-b border-outline-variant bg-[#F8FAFC] text-xs font-bold uppercase text-[#4B5563]">
                 <tr>
-                  <th className="px-4 py-3">Company</th>
-                  <th className="px-4 py-3">Contact</th>
+                  <th className="px-4 py-3">Logo</th>
+                  <th className="px-4 py-3">Company Name</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
@@ -220,29 +275,19 @@ export default function CompaniesPage() {
                 {companies.map((c) => (
                   <tr key={c._id} className="hover:bg-[#F8FAFC]">
                     <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        {c.logoUrl ? (
-                          <img
-                            src={c.logoUrl}
-                            alt={c.name}
-                            className="h-9 w-9 rounded-lg border border-outline-variant object-contain bg-white"
-                          />
-                        ) : (
-                          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-container font-mono text-xs font-semibold text-primary">
-                            {c.name.slice(0, 2).toUpperCase()}
-                          </div>
-                        )}
-                        <div>
-                          <p className="font-bold text-primary">{c.name}</p>
-                          {c.description && (
-                            <p className="line-clamp-1 text-xs text-[#4B5563]">{c.description}</p>
-                          )}
+                      {c.logoUrl ? (
+                        <img
+                          src={c.logoUrl}
+                          alt={c.name}
+                          className="h-10 w-10 rounded-lg border border-outline-variant bg-white object-contain p-1"
+                        />
+                      ) : (
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-container font-mono text-xs font-semibold text-primary">
+                          {c.name.slice(0, 2).toUpperCase()}
                         </div>
-                      </div>
+                      )}
                     </td>
-                    <td className="px-4 py-3 text-xs text-[#4B5563]">
-                      {c.contactInfo || "—"}
-                    </td>
+                    <td className="px-4 py-3 font-bold text-primary">{c.name}</td>
                     <td className="px-4 py-3">
                       <button
                         onClick={() => handleToggleStatus(c)}
@@ -303,72 +348,62 @@ export default function CompaniesPage() {
         )}
       </div>
 
-      {/* Add / Edit Modal */}
+      {/* Add / Edit Modal — Only Company Name & Logo Image */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-outline-variant bg-white p-6 shadow-md">
+          <div className="w-full max-w-md rounded-2xl border border-outline-variant bg-white p-6 shadow-md">
             <h2 className="font-display text-lg font-bold text-primary">
               {editing ? "Edit Company" : "Add Company"}
             </h2>
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <div>
-                <label className="block text-sm font-bold text-[#111827]">Company Name *</label>
+                <label className="block text-sm font-bold text-[#111827]">
+                  Company Name <span className="text-danger">*</span>
+                </label>
                 <input
                   type="text"
                   required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g., Castrol"
                   className="mt-1 w-full rounded-lg border border-outline-variant px-3 py-2 text-sm focus:border-secondary focus:outline-none"
                 />
               </div>
+
               <div>
-                <label className="block text-sm font-bold text-[#111827]">Logo URL</label>
-                <input
-                  type="url"
-                  value={form.logoUrl}
-                  onChange={(e) => setForm({ ...form, logoUrl: e.target.value })}
-                  placeholder="https://..."
-                  className="mt-1 w-full rounded-lg border border-outline-variant px-3 py-2 text-sm focus:border-secondary focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-[#111827]">Description</label>
-                <textarea
-                  rows={2}
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-outline-variant px-3 py-2 text-sm focus:border-secondary focus:outline-none"
-                />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-sm font-bold text-[#111827]">Contact Info</label>
-                  <input
-                    type="text"
-                    value={form.contactInfo}
-                    onChange={(e) => setForm({ ...form, contactInfo: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-outline-variant px-3 py-2 text-sm focus:border-secondary focus:outline-none"
-                  />
+                <label className="block text-sm font-bold text-[#111827]">
+                  Company Logo Image <span className="text-danger">*</span>
+                </label>
+                <div className="mt-2 flex items-center gap-4">
+                  {logoUrl ? (
+                    <img
+                      src={logoUrl}
+                      alt="Logo preview"
+                      className="h-16 w-16 rounded-xl border border-outline-variant bg-white object-contain p-1"
+                    />
+                  ) : (
+                    <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-dashed border-outline-variant bg-[#F8FAFC] text-[10px] text-[#4B5563]">
+                      No logo
+                    </div>
+                  )}
+                  <label className="cursor-pointer rounded-lg bg-secondary px-3 py-2 text-xs font-bold text-white hover:bg-secondary/90">
+                    {uploadingLogo
+                      ? "Uploading..."
+                      : logoUrl
+                      ? "Replace Logo"
+                      : "Upload Logo"}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={uploadingLogo}
+                      onChange={handleLogoFileChange}
+                      className="hidden"
+                    />
+                  </label>
                 </div>
-                <div>
-                  <label className="block text-sm font-bold text-[#111827]">Website</label>
-                  <input
-                    type="url"
-                    value={form.website}
-                    onChange={(e) => setForm({ ...form, website: e.target.value })}
-                    placeholder="https://..."
-                    className="mt-1 w-full rounded-lg border border-outline-variant px-3 py-2 text-sm focus:border-secondary focus:outline-none"
-                  />
-                </div>
+                <p className="mt-1 text-xs text-[#4B5563]">JPEG, PNG, or WEBP • Max 5 MB</p>
               </div>
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={form.isActive}
-                  onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                />
-                <span>Active</span>
-              </label>
+
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
@@ -379,7 +414,7 @@ export default function CompaniesPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || uploadingLogo}
                   className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
                 >
                   {saving ? "Saving..." : editing ? "Update" : "Create"}

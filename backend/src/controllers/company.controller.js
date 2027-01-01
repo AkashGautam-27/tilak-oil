@@ -17,6 +17,11 @@ function validateCompanyBody(body, { isUpdate = false } = {}) {
       errors.push({ field: "name", message: "Company name must be at least 2 characters" });
     }
   }
+  if (!isUpdate) {
+    if (!body?.logoUrl || !String(body.logoUrl).trim()) {
+      errors.push({ field: "logoUrl", message: "Company logo image is required" });
+    }
+  }
   if (errors.length > 0) {
     throw new ApiError(422, "Validation failed", "VALIDATION_ERROR", errors);
   }

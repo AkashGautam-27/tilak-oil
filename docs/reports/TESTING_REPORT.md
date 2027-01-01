@@ -1,20 +1,10 @@
 # Testing Report — Tilak Oil
 
-## Phase 12 Security & RBAC Matrix (Live MongoDB Atlas)
-- `GET /api/v1/health`: **PASS** (`200`)
-- `GET /api/v1/companies` (unauth): **PASS** (`401`)
-- `GET /api/v1/orders` (unauth): **PASS** (`401`)
-- `GET /api/v1/delivery/dashboard` (unauth): **PASS** (`401`)
-- `GET /api/v1/notifications` (unauth): **PASS** (`401`)
-- Customer → `/companies`: **PASS** (`403`)
-- Customer → `/dashboard/overview`: **PASS** (`403`)
-- Customer → `/reports/sales`: **PASS** (`403`)
-- Customer → `/delivery/dashboard`: **PASS** (`403`)
-- Customer → `/delivery-boys`: **PASS** (`403`)
-- Owner → `/dashboard/overview`: **PASS** (`200`)
-- Owner → `/reports/sales`: **PASS** (`200`)
-- Owner → `/products/invalid-id`: **PASS** (`400`)
-- Public → `/catalog/home`: **PASS** (`200`)
-
-## Production Build
-- `npm --prefix frontend run build`: **PASS** (31/31 pages compiled & type-checked).
+## Companies & Brands Simplification Tests (Live MongoDB Atlas + Cloudinary)
+- Reject company creation without logo: **PASS** (`422 Validation Error`).
+- Create company with Cloudinary logo (ignoring injected obsolete fields): **PASS** (`201 Created`, `no_obsolete_fields: true`).
+- Edit company name & replace Cloudinary logo (old asset cleaned up): **PASS** (`200 OK`).
+- Toggle Active/Inactive status: **PASS** (`200 OK`, `isActive: false`).
+- Delete unreferenced company (Cloudinary asset cleaned up): **PASS** (`200 OK`).
+- Temporary test records and Cloudinary assets cleaned up.
+- `npm --prefix frontend run build`: Verified in progress.

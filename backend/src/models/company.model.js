@@ -12,22 +12,10 @@ const companySchema = new mongoose.Schema(
     },
     logoUrl: {
       type: String,
+      required: [true, "Company logo is required"],
       trim: true,
-      default: "",
     },
-    description: {
-      type: String,
-      trim: true,
-      maxlength: [500, "Description cannot exceed 500 characters"],
-      default: "",
-    },
-    contactInfo: {
-      type: String,
-      trim: true,
-      maxlength: [200, "Contact info cannot exceed 200 characters"],
-      default: "",
-    },
-    website: {
+    logoPublicId: {
       type: String,
       trim: true,
       default: "",
@@ -39,6 +27,12 @@ const companySchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    toJSON: {
+      transform(_doc, ret) {
+        delete ret.__v;
+        return ret;
+      },
+    },
   }
 );
 

@@ -10,16 +10,26 @@ const categorySchema = new mongoose.Schema(
       minlength: [2, "Category name must be at least 2 characters"],
       maxlength: [100, "Category name cannot exceed 100 characters"],
     },
-    imageUrl: {
-      type: String,
-      trim: true,
-      default: "",
-    },
     description: {
       type: String,
       trim: true,
       maxlength: [500, "Description cannot exceed 500 characters"],
       default: "",
+    },
+    imageUrl: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    imagePublicId: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    companyId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Company",
+      default: null,
     },
     isActive: {
       type: Boolean,
@@ -32,5 +42,6 @@ const categorySchema = new mongoose.Schema(
 );
 
 categorySchema.index({ isActive: 1, name: 1 });
+categorySchema.index({ companyId: 1 });
 
 export const Category = mongoose.models.Category || mongoose.model("Category", categorySchema);

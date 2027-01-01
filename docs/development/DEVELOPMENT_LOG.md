@@ -1,19 +1,10 @@
 # Development Log — Tilak Oil
 
-## Phases 1–11
-- Phase 1: Project setup, Express/Mongoose, Next.js 14 + Tailwind CSS, MongoDB Atlas.
-- Phase 2: Auth, JWT HTTP-only cookies, RBAC, Owner seed, Google OAuth 2.0.
-- Phase 3: Company & Category CRUD, Stitch Design System, `OwnerLayout`.
-- Phase 4: Product & Variant CRUD + live Cloudinary multi-image integration.
-- Phase 5: Supplier CRUD, Inventory tracking, transactional Purchases.
-- Phase 6: Owner Dashboard with MongoDB aggregation pipelines.
-- Phase 7: Customer storefront, Catalog, Cart, Wishlist, Addresses.
-- Phase 8: Orders, atomic stock reserve/restore, Razorpay + COD payments.
-- Phase 9: Delivery Boy module, order assignment, Gmail SMTP 6-digit OTP, COD collection.
-- Phase 10: Sales, POS billing, printable invoices, Reports & CSV export.
-- Phase 11: Notifications (`NotificationBell` + Gmail SMTP) & Returns/Refunds management.
-
-## Phase 12: Testing, Security Review & Deployment Preparation
-- Executed 14-point live RBAC & security matrix against MongoDB Atlas (all passed).
-- Verified clean Next.js production build across all 31 routes.
-- Updated `DEVELOPMENT_LOG.md`, `TESTING_REPORT.md`, `DEPLOYMENT_GUIDE.md`, and created `FINAL_PROJECT_REPORT.md`.
+## Companies & Brands Simplification Update
+- Updated `backend/src/models/company.model.js` to keep only `name` (required, unique), `logoUrl` (required), `logoPublicId` (internal Cloudinary reference), and `isActive` (plus timestamps). Removed `description`, `contactInfo`, and `website`.
+- Updated `backend/src/services/company.service.js` and `company.controller.js`:
+  - Enforced required logo on creation (`422`).
+  - Serialized API responses without obsolete fields (`_id`, `name`, `logoUrl`, `isActive`, `createdAt`, `updatedAt`).
+  - Automatically deletes old Cloudinary logo assets when replacing a logo or deleting an unreferenced company.
+  - Preserved product-reference deletion protection.
+- Updated `frontend/src/app/owner/companies/page.tsx` to use ONLY Company Name and direct Cloudinary logo upload (`folder: "companies"`) with live preview, Replace Logo button, and Active/Inactive status toggle.

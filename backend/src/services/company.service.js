@@ -1,9 +1,21 @@
 import mongoose from "mongoose";
 import { Company } from "../models/company.model.js";
 import { ApiError } from "../utils/apiError.js";
+import { deleteImage } from "./imageStorage.service.js";
 
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function serializeCompany(doc) {
+  return {
+    _id: doc._id,
+    name: doc.name,
+    logoUrl: doc.logoUrl,
+    isActive: doc.isActive,
+    createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt,
+  };
 }
 
 export async function listCompanies({ page = 1, limit = 10, search = "", status = "all" } = {}) {
@@ -12,8 +24,7 @@ export async function listCompanies({ page = 1, limit = 10, search = "", status 
   const filter = {};
 
   if (search && String(search).trim()) {
-    const regex = new RegExp(escapeRegex(String(search).trim()), "i");
-    filter.$or = [{ name: regex }, { description: regex }];
+    filter.name = new RegExp(escapeRegex(String(search).trim()), "i");
   }
 
   if (status === "active") filter.isActive = true;
@@ -21,6 +32,7 @@ export async function listCompanies({ page = 1, limit = 10, search = "", status 
 
   const [items, total] = await Promise.all([
     Company.find(filter)
+      .select("_id name logoUrl isActive createdAt updatedAt")
       .sort({ createdAt: -1 })
       .skip((safePage - 1) * safeLimit)
       .limit(safeLimit),
@@ -28,7 +40,7 @@ export async function listCompanies({ page = 1, limit = 10, search = "", status 
   ]);
 
   return {
-    items,
+    items: items.map(serializeCompany),
     pagination: {
       page: safePage,
       limit: safeLimit,
@@ -39,28 +51,31 @@ export async function listCompanies({ page = 1, limit = 10, search = "", status 
 }
 
 export async function getCompanyById(id) {
-  const company = await Company.findById(id);
+  const company = await Company.findById(id).select("_id name logoUrl isActive createdAt updatedAt");
   if (!company) {
     throw new ApiError(404, "Company not found", "COMPANY_NOT_FOUND");
   }
-  return company;
+  return serializeCompany(company);
 }
 
 export async function createCompany(data) {
   const name = String(data.name || "").trim();
+  const logoUrl = String(data.logoUrl || "").trim();
+  const logoPublicId = String(data.logoPublicId || "").trim();
+
   const existing = await Company.findOne({ name: new RegExp(`^${escapeRegex(name)}$`, "i") });
   if (existing) {
     throw new ApiError(409, "A company with this name already exists", "COMPANY_EXISTS");
   }
 
-  return Company.create({
+  const company = await Company.create({
     name,
-    logoUrl: String(data.logoUrl || "").trim(),
-    description: String(data.description || "").trim(),
-    contactInfo: String(data.contactInfo || "").trim(),
-    website: String(data.website || "").trim(),
+    logoUrl,
+    logoPublicId,
     isActive: data.isActive !== undefined ? Boolean(data.isActive) : true,
   });
+
+  return serializeCompany(company);
 }
 
 export async function updateCompany(id, data) {
@@ -81,14 +96,25 @@ export async function updateCompany(id, data) {
     company.name = name;
   }
 
-  if (data.logoUrl !== undefined) company.logoUrl = String(data.logoUrl).trim();
-  if (data.description !== undefined) company.description = String(data.description).trim();
-  if (data.contactInfo !== undefined) company.contactInfo = String(data.contactInfo).trim();
-  if (data.website !== undefined) company.website = String(data.website).trim();
-  if (data.isActive !== undefined) company.isActive = Boolean(data.isActive);
+  if (data.logoUrl !== undefined && String(data.logoUrl).trim()) {
+    const nextLogoUrl = String(data.logoUrl).trim();
+    const nextPublicId = String(data.logoPublicId || "").trim();
+    const oldPublicId = company.logoPublicId;
+
+    company.logoUrl = nextLogoUrl;
+    company.logoPublicId = nextPublicId;
+
+    if (oldPublicId && oldPublicId !== nextPublicId) {
+      await deleteImage(oldPublicId);
+    }
+  }
+
+  if (data.isActive !== undefined) {
+    company.isActive = Boolean(data.isActive);
+  }
 
   await company.save();
-  return company;
+  return serializeCompany(company);
 }
 
 export async function toggleCompanyStatus(id, isActive) {
@@ -98,7 +124,7 @@ export async function toggleCompanyStatus(id, isActive) {
   }
   company.isActive = typeof isActive === "boolean" ? isActive : !company.isActive;
   await company.save();
-  return company;
+  return serializeCompany(company);
 }
 
 export async function deleteCompany(id) {
@@ -118,6 +144,10 @@ export async function deleteCompany(id) {
     }
   }
 
+  const oldPublicId = company.logoPublicId;
   await company.deleteOne();
-  return company;
+  if (oldPublicId) {
+    await deleteImage(oldPublicId);
+  }
+  return serializeCompany(company);
 }

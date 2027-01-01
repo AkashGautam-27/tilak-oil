@@ -4,11 +4,21 @@ import React, { useCallback, useEffect, useState } from "react";
 import { OwnerLayout } from "@/components/layout/OwnerLayout";
 import { apiFetch } from "@/lib/api";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+
+interface CompanyRef {
+  _id: string;
+  name: string;
+  isActive: boolean;
+}
+
 interface Category {
   _id: string;
   name: string;
-  imageUrl: string;
   description: string;
+  imageUrl: string;
+  companyId: CompanyRef | string | null;
   isActive: boolean;
   createdAt: string;
 }
@@ -20,23 +30,23 @@ interface Pagination {
   totalPages: number;
 }
 
-interface ListResponse {
+interface ListResponse<T> {
   success: boolean;
-  data: Category[];
+  data: T[];
   pagination: Pagination;
 }
 
-const EMPTY_FORM = {
-  name: "",
-  imageUrl: "",
-  description: "",
-  isActive: true,
-};
-
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
-  const [pagination, setPagination] = useState<Pagination>({ page: 1, limit: 10, total: 0, totalPages: 1 });
+  const [companies, setCompanies] = useState<CompanyRef[]>([]);
+  const [pagination, setPagination] = useState<Pagination>({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+  });
   const [search, setSearch] = useState("");
+  const [companyFilter, setCompanyFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -44,7 +54,12 @@ export default function CategoriesPage() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [companyId, setCompanyId] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [imagePublicId, setImagePublicId] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Category | null>(null);
 
@@ -53,65 +68,158 @@ export default function CategoriesPage() {
     setTimeout(() => setToast(null), 4000);
   };
 
-  const fetchCategories = useCallback(async (page = 1) => {
-    setLoading(true);
-    setError("");
-    try {
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: "10",
-        status: statusFilter,
-      });
-      if (search.trim()) params.set("search", search.trim());
-      const res = await apiFetch<ListResponse>(`/categories?${params.toString()}`);
-      setCategories(res.data);
-      setPagination(res.pagination);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load categories");
-    } finally {
-      setLoading(false);
-    }
-  }, [search, statusFilter]);
+  useEffect(() => {
+    apiFetch<ListResponse<CompanyRef>>("/companies?limit=100")
+      .then((res) => setCompanies(res.data))
+      .catch(() => {});
+  }, []);
+
+  const fetchCategories = useCallback(
+    async (page = 1) => {
+      setLoading(true);
+      setError("");
+      try {
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: "10",
+          status: statusFilter,
+        });
+        if (search.trim()) params.set("search", search.trim());
+        if (companyFilter) params.set("companyId", companyFilter);
+        const res = await apiFetch<ListResponse<Category>>(`/categories?${params.toString()}`);
+        setCategories(res.data);
+        setPagination(res.pagination);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load categories");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [search, companyFilter, statusFilter]
+  );
 
   useEffect(() => {
     fetchCategories(1);
   }, [fetchCategories]);
 
+  const activeCompanies = companies.filter((c) => c.isActive);
+
   function openAdd() {
     setEditing(null);
-    setForm(EMPTY_FORM);
+    setName("");
+    setDescription("");
+    setCompanyId(activeCompanies[0]?._id || "");
+    setImageUrl("");
+    setImagePublicId("");
     setModalOpen(true);
   }
 
   function openEdit(cat: Category) {
     setEditing(cat);
-    setForm({
-      name: cat.name,
-      imageUrl: cat.imageUrl || "",
-      description: cat.description || "",
-      isActive: cat.isActive,
-    });
+    setName(cat.name);
+    setDescription(cat.description || "");
+    setCompanyId(
+      cat.companyId && typeof cat.companyId === "object"
+        ? cat.companyId._id
+        : typeof cat.companyId === "string"
+        ? cat.companyId
+        : ""
+    );
+    setImageUrl(cat.imageUrl || "");
+    setImagePublicId("");
     setModalOpen(true);
+  }
+
+  async function handleImageFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) {
+      showToast("error", "Only JPEG, PNG, and WEBP images are allowed.");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("error", "Category image must be 5 MB or smaller.");
+      e.target.value = "";
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      const formData = new FormData();
+      formData.append("folder", "categories");
+      formData.append("image", file);
+
+      const res = await fetch(`${API_BASE_URL}/uploads/image`, {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json?.message || "Failed to upload category image");
+      }
+
+      setImageUrl(json.data.url);
+      setImagePublicId(json.data.publicId || "");
+      showToast("success", "Category image uploaded successfully.");
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Image upload failed");
+    } finally {
+      setUploadingImage(false);
+      e.target.value = "";
+    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (form.name.trim().length < 2) {
+    if (name.trim().length < 2) {
       showToast("error", "Category name must be at least 2 characters.");
       return;
     }
+    if (description.trim().length < 2) {
+      showToast("error", "Category description is required.");
+      return;
+    }
+    if (!companyId) {
+      showToast("error", "Please select a company.");
+      return;
+    }
+    if (!imageUrl.trim()) {
+      showToast("error", "Please upload a category image.");
+      return;
+    }
+
     setSaving(true);
     try {
+      const payload: {
+        name: string;
+        description: string;
+        companyId: string;
+        imageUrl?: string;
+        imagePublicId?: string;
+      } = {
+        name: name.trim(),
+        description: description.trim(),
+        companyId,
+      };
+      if (!editing || imagePublicId) {
+        payload.imageUrl = imageUrl.trim();
+        payload.imagePublicId = imagePublicId;
+      }
+
       if (editing) {
         await apiFetch(`/categories/${editing._id}`, {
           method: "PUT",
-          body: JSON.stringify(form),
+          body: JSON.stringify(payload),
         });
         showToast("success", "Category updated successfully.");
       } else {
         await apiFetch("/categories", {
           method: "POST",
-          body: JSON.stringify(form),
+          body: JSON.stringify(payload),
         });
         showToast("success", "Category created successfully.");
       }
@@ -150,7 +258,7 @@ export default function CategoriesPage() {
   }
 
   return (
-    <OwnerLayout title="Product Categories" subtitle="Organize engine oil, gear oil, brake oil, coolant, and more">
+    <OwnerLayout title="Product Categories" subtitle="Organize lubricant categories linked to brands">
       {toast && (
         <div
           className={`mb-4 rounded-lg border px-4 py-3 text-sm ${
@@ -172,6 +280,18 @@ export default function CategoriesPage() {
             placeholder="Search categories..."
             className="w-full max-w-sm rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm focus:border-secondary focus:outline-none"
           />
+          <select
+            value={companyFilter}
+            onChange={(e) => setCompanyFilter(e.target.value)}
+            className="rounded-lg border border-outline-variant bg-white px-3 py-2 text-sm focus:border-secondary focus:outline-none"
+          >
+            <option value="">All Companies</option>
+            {companies.map((c) => (
+              <option key={c._id} value={c._id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -205,63 +325,71 @@ export default function CategoriesPage() {
               <thead className="border-b border-outline-variant bg-[#F8FAFC] text-xs font-bold uppercase text-[#4B5563]">
                 <tr>
                   <th className="px-4 py-3">Category</th>
+                  <th className="px-4 py-3">Company</th>
                   <th className="px-4 py-3">Description</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant">
-                {categories.map((cat) => (
-                  <tr key={cat._id} className="hover:bg-[#F8FAFC]">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        {cat.imageUrl ? (
-                          <img
-                            src={cat.imageUrl}
-                            alt={cat.name}
-                            className="h-9 w-9 rounded-lg border border-outline-variant object-cover bg-white"
-                          />
-                        ) : (
-                          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary-container font-mono text-xs font-semibold text-primary">
-                            {cat.name.slice(0, 2).toUpperCase()}
-                          </div>
-                        )}
-                        <span className="font-bold text-primary">{cat.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-[#4B5563]">
-                      {cat.description || "—"}
-                    </td>
-                    <td className="px-4 py-3">
-                      <button
-                        onClick={() => handleToggleStatus(cat)}
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                          cat.isActive
-                            ? "bg-success-container text-[#14532D]"
-                            : "bg-warning-container text-[#78350F]"
-                        }`}
-                      >
-                        {cat.isActive ? "Active" : "Inactive"}
-                      </button>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex gap-2">
+                {categories.map((cat) => {
+                  const companyName =
+                    cat.companyId && typeof cat.companyId === "object"
+                      ? cat.companyId.name
+                      : "—";
+                  return (
+                    <tr key={cat._id} className="hover:bg-[#F8FAFC]">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          {cat.imageUrl ? (
+                            <img
+                              src={cat.imageUrl}
+                              alt={cat.name}
+                              className="h-9 w-9 rounded-lg border border-outline-variant bg-white object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-secondary-container font-mono text-xs font-semibold text-primary">
+                              {cat.name.slice(0, 2).toUpperCase()}
+                            </div>
+                          )}
+                          <span className="font-bold text-primary">{cat.name}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-xs font-bold text-secondary">{companyName}</td>
+                      <td className="px-4 py-3 text-xs text-[#4B5563]">
+                        {cat.description || "—"}
+                      </td>
+                      <td className="px-4 py-3">
                         <button
-                          onClick={() => openEdit(cat)}
-                          className="rounded-lg border border-outline-variant px-3 py-1 text-xs font-bold text-primary hover:bg-[#F8FAFC]"
+                          onClick={() => handleToggleStatus(cat)}
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            cat.isActive
+                              ? "bg-success-container text-[#14532D]"
+                              : "bg-warning-container text-[#78350F]"
+                          }`}
                         >
-                          Edit
+                          {cat.isActive ? "Active" : "Inactive"}
                         </button>
-                        <button
-                          onClick={() => setDeleteTarget(cat)}
-                          className="rounded-lg border border-danger/30 px-3 py-1 text-xs font-bold text-danger hover:bg-danger-container"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex gap-2">
+                          <button
+                            onClick={() => openEdit(cat)}
+                            className="rounded-lg border border-outline-variant px-3 py-1 text-xs font-bold text-primary hover:bg-[#F8FAFC]"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => setDeleteTarget(cat)}
+                            className="rounded-lg border border-danger/30 px-3 py-1 text-xs font-bold text-danger hover:bg-danger-container"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -301,42 +429,84 @@ export default function CategoriesPage() {
             </h2>
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <div>
-                <label className="block text-sm font-bold text-[#111827]">Category Name *</label>
+                <label className="block text-sm font-bold text-[#111827]">
+                  Category Name <span className="text-danger">*</span>
+                </label>
                 <input
                   type="text"
                   required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-outline-variant px-3 py-2 text-sm focus:border-secondary focus:outline-none"
                 />
               </div>
+
               <div>
-                <label className="block text-sm font-bold text-[#111827]">Image URL</label>
-                <input
-                  type="url"
-                  value={form.imageUrl}
-                  onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                  placeholder="https://..."
+                <label className="block text-sm font-bold text-[#111827]">
+                  Company <span className="text-danger">*</span>
+                </label>
+                <select
+                  required
+                  value={companyId}
+                  onChange={(e) => setCompanyId(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-outline-variant px-3 py-2 text-sm focus:border-secondary focus:outline-none"
-                />
+                >
+                  <option value="">Select active company</option>
+                  {activeCompanies.map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
               </div>
+
               <div>
-                <label className="block text-sm font-bold text-[#111827]">Description</label>
+                <label className="block text-sm font-bold text-[#111827]">
+                  Description <span className="text-danger">*</span>
+                </label>
                 <textarea
                   rows={2}
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  required
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
                   className="mt-1 w-full rounded-lg border border-outline-variant px-3 py-2 text-sm focus:border-secondary focus:outline-none"
                 />
               </div>
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={form.isActive}
-                  onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                />
-                <span>Active</span>
-              </label>
+
+              <div>
+                <label className="block text-sm font-bold text-[#111827]">
+                  Category Image <span className="text-danger">*</span>
+                </label>
+                <div className="mt-2 flex items-center gap-4">
+                  {imageUrl ? (
+                    <img
+                      src={imageUrl}
+                      alt="Category preview"
+                      className="h-16 w-16 rounded-xl border border-outline-variant bg-white object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-dashed border-outline-variant bg-[#F8FAFC] text-[10px] text-[#4B5563]">
+                      No image
+                    </div>
+                  )}
+                  <label className="cursor-pointer rounded-lg bg-secondary px-3 py-2 text-xs font-bold text-white hover:bg-secondary/90">
+                    {uploadingImage
+                      ? "Uploading..."
+                      : imageUrl
+                      ? "Replace Image"
+                      : "Upload Image"}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={uploadingImage}
+                      onChange={handleImageFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                <p className="mt-1 text-xs text-[#4B5563]">JPEG, PNG, or WEBP • Max 5 MB</p>
+              </div>
+
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
@@ -347,7 +517,7 @@ export default function CategoriesPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || uploadingImage}
                   className="rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
                 >
                   {saving ? "Saving..." : editing ? "Update" : "Create"}
